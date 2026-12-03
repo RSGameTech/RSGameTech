@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  * Shown while a lazy route chunk is in flight.
  *
  * Deliberately has **no background of its own**: it renders over the persistent
- * `DotGridBackground` + `AmbientOrbs` layers, so a slow chunk fetch reads as
+ * `HyperOSBackground` layer, so a slow chunk fetch reads as
  * "this page is loading" rather than as the whole site blanking out. Layout
  * mirrors the page shell every route uses (`main`, max-w-4xl, centred,
  * pt-[70px]) so the content lands in roughly the same place the skeleton left.

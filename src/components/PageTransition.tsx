@@ -69,7 +69,7 @@ const PageTransition = ({ children, locationKey }: PageTransitionProps) => {
        *
        * Every page is a lazy() import rendered through Layout's outlet. With the
        * boundary above Layout, a suspending chunk unmounts the entire Layout
-       * subtree — Navbar, AmbientOrbs and the Lenis instance included — and
+       * subtree — Navbar, HyperOSBackground and the Lenis instance included — and
        * swaps in the fallback, which is the blank flash on navigation. It is
        * invisible locally (the chunk is already cached) but plainly visible on
        * Vercel, where each route chunk is a cold network fetch.

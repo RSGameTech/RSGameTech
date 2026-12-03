@@ -1,6 +1,6 @@
 import { useLocation, useOutlet } from "react-router-dom";
-import AmbientOrbs from "@/components/AmbientOrbs";
 import Navbar from "@/components/Navbar";
+import HyperOSBackground from "@/components/HyperOSBackground";
 import PageTransition from "@/components/PageTransition";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
@@ -18,7 +18,7 @@ const Layout = ({ showNavLinks = true }: LayoutProps) => {
 
   return (
     <>
-      <AmbientOrbs />
+      <HyperOSBackground />
       <Navbar showLinks={showNavLinks} />
       <PageTransition locationKey={location.pathname}>{outlet}</PageTransition>
     </>

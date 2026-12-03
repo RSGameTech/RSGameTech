@@ -21,7 +21,7 @@ Both `bun.lockb` and `package-lock.json` exist; use `npm install` for dependency
 
 ## Architecture
 
-This is a **personal portfolio website** built with React 18 + TypeScript + Vite, featuring a multi-theme glassmorphism design and an MDX blog system.
+This is a **personal portfolio website** built with React 18 + TypeScript + Vite, featuring a dark/light glassmorphism design and an MDX blog system.
 
 ### Stack
 
@@ -30,6 +30,7 @@ This is a **personal portfolio website** built with React 18 + TypeScript + Vite
 - **React Router v6** with lazy-loaded pages and subdomain routing (`links.rsgametech.me`, `blogs.rsgametech.me`)
 - **TanStack React Query** for async state management
 - **GSAP** (with `@gsap/react`'s `useGSAP` hook + ScrollTrigger) for scroll-reveal and all other animations; **Lenis** for smooth scrolling (synced to GSAP's ticker/ScrollTrigger in `useSmoothScroll`)
+- **hyperos-bg** — HyperOS-style WebGL backdrop (`BgEffectBackground`, OS3 shader, PAD/PHONE presets) rendered site-wide by `HyperOSBackground`
 - **Vitest** with jsdom for testing, **sharp** for image optimization
 
 ### Path Alias
@@ -51,7 +52,7 @@ Content is managed through JSON files in `public/config/` rather than hardcoded.
 
 ### Theme System
 
-8 themes defined as CSS custom properties in `src/index.css` (dark-minimal, minimal-light, nord, solarized, catppuccin-mocha/frappe/macchiato/latte). Managed by `useTheme` hook with localStorage persistence (`portfolio-theme` key). Sets `data-theme` attribute on document root.
+2 themes — dark and light — defined as CSS custom properties in `src/index.css`. Managed by `useTheme` hook with localStorage persistence (`portfolio-theme` key). Sets `data-theme` attribute on document root.
 
 ### Glassmorphism Pattern
 
@@ -69,7 +70,7 @@ Content is managed through JSON files in `public/config/` rather than hardcoded.
 
 ### Page Structure Convention
 
-Every page follows: `DotGridBackground` (fixed) → `Navbar` (fixed) → `main` (max-w-4xl centered, pt-[70px]) → `FooterSection`.
+Every page follows: `HyperOSBackground` (fixed WebGL layer) → `Navbar` (fixed) → `main` (max-w-4xl centered, pt-[70px]) → `FooterSection`.
 
 ### Build Optimization
 
