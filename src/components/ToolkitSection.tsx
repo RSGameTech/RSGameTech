@@ -57,6 +57,9 @@ function MarqueeRow({ items, direction, duration = 25 }: { items: ToolkitItem[];
       const container = containerRef.current;
       if (!track || !container) return;
 
+      let loop: ReturnType<typeof gsap.to> | null = null;
+      let instances: Draggable[] = [];
+
       // One of the two MarqueeRow instances (desktop vs. mobile breakpoint)
       // is always `display:none` at any given viewport — Tailwind's `hidden`
       // doesn't unmount it — so scrollWidth reads 0 until it's actually shown.
@@ -72,6 +75,7 @@ function MarqueeRow({ items, direction, duration = 25 }: { items: ToolkitItem[];
         // Content is duplicated (see `track` below), so looping fromX -> toX
         // over one set's width is a seamless infinite scroll.
         const tween = gsap.to(track, { x: toX, duration, ease: "none", repeat: -1 });
+        loop = tween;
 
         state.current.sync = () => {
           if (state.current.interacting) return;
@@ -97,13 +101,16 @@ function MarqueeRow({ items, direction, duration = 25 }: { items: ToolkitItem[];
           state.current.sync();
         };
 
-        Draggable.create(track, {
+        instances = Draggable.create(track, {
           type: "x",
           inertia: true,
           // Tame both the live drag (moves slower than the pointer) and the
           // post-release momentum (decelerates faster, travels less).
           dragResistance: 0.5,
           throwResistance: 4000,
+          // Let vertical swipes scroll the page on touch screens instead of
+          // the marquee swallowing them; horizontal drag is still captured.
+          allowNativeTouchScrolling: true,
           cursor: "grab",
           activeCursor: "grabbing",
           onPress() {
@@ -120,20 +127,29 @@ function MarqueeRow({ items, direction, duration = 25 }: { items: ToolkitItem[];
         return true;
       };
 
-      const mm = gsap.matchMedia();
+      const cleanup = () => {
+        instances.forEach((d) => d.kill());
+        instances = [];
+        loop?.kill();
+        loop = null;
+        state.current.interacting = false;
+        state.current.hovered = false;
+        state.current.sync = () => {};
+      };
 
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(track, { x: 0 });
-      });
+      if (init()) return cleanup;
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        if (init()) return;
-        const ro = new ResizeObserver(() => {
-          if (init()) ro.disconnect();
-        });
-        ro.observe(container);
-        return () => ro.disconnect();
-      });
+      const ro =
+        typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver(() => {
+              if (init()) ro.disconnect();
+            })
+          : null;
+      ro?.observe(container);
+      return () => {
+        ro?.disconnect();
+        cleanup();
+      };
     },
     { scope: containerRef, dependencies: [direction, duration] },
   );
