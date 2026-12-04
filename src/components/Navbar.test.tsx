@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Navbar from "./Navbar";
 
@@ -18,6 +18,43 @@ const mockRect = (el: Element, r: Partial<DOMRect>) => {
   el.getBoundingClientRect = () =>
     ({ x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => {}, ...r }) as DOMRect;
 };
+
+describe("Navbar active pill", () => {
+  it("re-measures when the layout changes after mount", async () => {
+    render(
+      <MemoryRouter initialEntries={["/projects"]}>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    const nav = document.querySelector("nav")!;
+    const activeLink = Array.from(nav.querySelectorAll("a")).find(
+      (a) => a.textContent === "Projects"
+    )!;
+    const span = activeLink.parentElement!;
+
+    mockRect(nav, { width: 400, left: 0, right: 400, top: 0, bottom: 40 });
+    mockRect(span, { width: 60, left: 100, right: 160, top: 5, bottom: 35 });
+
+    const pill = await screen.findByTestId("nav-pill");
+    const translateX = () =>
+      parseFloat(pill.style.transform.match(/-?\d+(\.\d+)?/)?.[0] ?? "0");
+
+    await waitFor(() => expect(translateX()).toBeGreaterThan(90), { timeout: 1500 });
+    const before = translateX();
+
+    // Simulate the font/layout settle Safari does after first paint.
+    await act(async () => {
+      mockRect(span, { width: 80, left: 150, right: 230, top: 5, bottom: 35 });
+      window.dispatchEvent(new Event("resize"));
+      await sleep(40);
+    });
+
+    await waitFor(() => expect(translateX()).toBeGreaterThan(before + 30), {
+      timeout: 2000,
+    });
+  });
+});
 
 describe("Navbar dropdown spring", () => {
   it("FLIPs out of the hamburger and animates open over time", async () => {

@@ -111,17 +111,53 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      const nav = navRef.current;
+    let raf = 0;
+    let cancelled = false;
+
+    const measure = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (cancelled) return;
+        const nav = navRef.current;
+        const activeIdx = config.links.findIndex((l) => isActive(l.href));
+        const span = linkSpanRefs.current[activeIdx];
+        if (!nav || !span) { setPill(null); return; }
+        const nr = nav.getBoundingClientRect();
+        const sr = span.getBoundingClientRect();
+        // Nav is display:none below the md breakpoint — no pill to place.
+        if (sr.width === 0) { setPill(null); return; }
+        const borderLeft = parseFloat(getComputedStyle(nav).borderLeftWidth) || 0;
+        setPill({ x: sr.left - nr.left - borderLeft, w: sr.width });
+      });
+    };
+
+    measure();
+
+    // Link widths only settle once the web fonts load; Safari does this after
+    // first paint, which left the pill measured against fallback metrics.
+    document.fonts?.ready.then(() => { if (!cancelled) measure(); }).catch(() => {});
+
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro) {
+      if (navRef.current) ro.observe(navRef.current);
       const activeIdx = config.links.findIndex((l) => isActive(l.href));
       const span = linkSpanRefs.current[activeIdx];
-      if (!nav || !span) { setPill(null); return; }
-      const nr = nav.getBoundingClientRect();
-      const sr = span.getBoundingClientRect();
-      const borderLeft = parseFloat(getComputedStyle(nav).borderLeftWidth) || 0;
-      setPill({ x: sr.left - nr.left - borderLeft, w: sr.width });
-    });
-    return () => cancelAnimationFrame(raf);
+      if (span) ro.observe(span);
+    }
+
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
@@ -355,6 +391,8 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
           {pill && (
             <span
               ref={pillRef}
+              data-testid="nav-pill"
+              aria-hidden="true"
               className="absolute rounded-full pointer-events-none"
               style={{
                 top: 3,
