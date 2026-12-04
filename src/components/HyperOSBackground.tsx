@@ -2,24 +2,6 @@ import { useEffect, useState } from "react";
 import { BgEffectBackground } from "hyperos-bg";
 import { useTheme } from "@/hooks/useTheme";
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(
-    typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  return reduced;
-}
-
 /**
  * True while the page is visible and its window is focused. The render loop is
  * paused otherwise: browsers throttle rAF for unfocused windows without firing
@@ -56,7 +38,6 @@ function usePageActive(): boolean {
 
 const HyperOSBackground = () => {
   const { theme } = useTheme();
-  const reducedMotion = useReducedMotion();
   const active = usePageActive();
   const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1200);
 
@@ -102,7 +83,7 @@ const HyperOSBackground = () => {
         colorScheme={theme}
         dynamicBackground
         effectBackground
-        paused={reducedMotion || !active}
+        paused={!active}
         alpha={() => 1}
         bgStyle={{ opacity: 1 }}
         isFullSize

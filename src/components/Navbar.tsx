@@ -25,10 +25,6 @@ const menuSpring = (velocity = 0) => {
 // Critically damped fade for the icon and menu items — content never overshoots
 const fadeSpring = (duration: number) => spring({ bounce: 0, duration });
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const isSubdomain =
   typeof window !== "undefined" &&
   window.location.hostname !== "rsgametech.me" &&
@@ -228,14 +224,6 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
       scaleX: natural.width ? h.width / natural.width : 1,
       scaleY: natural.height ? h.height / natural.height : 1,
     };
-
-    if (prefersReducedMotion()) {
-      panel.style.visibility = mobileOpen ? "visible" : "hidden";
-      set(panel, { opacity: mobileOpen ? 1 : 0, x: 0, y: 0, scaleX: 1, scaleY: 1 });
-      set(btn, { opacity: mobileOpen ? 0 : 1 });
-      set(items, { opacity: 1, y: 0 });
-      return;
-    }
 
     // Progress-rate for the new spring: physical px/s ÷ remaining span.
     // Sign falls out naturally (close span is negative → reversal keeps moving

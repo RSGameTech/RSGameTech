@@ -13,8 +13,7 @@ interface PageTransitionProps {
 /**
  * Exit-aware route transition. Holds a snapshot of the current page, fades it
  * out on navigation, swaps in the new page (scrolling to top), then fades it
- * in — the GSAP replacement for framer-motion's AnimatePresence. Honours
- * prefers-reduced-motion by swapping instantly.
+ * in — the GSAP replacement for framer-motion's AnimatePresence.
  */
 const PageTransition = ({ children, locationKey }: PageTransitionProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -27,18 +26,11 @@ const PageTransition = ({ children, locationKey }: PageTransitionProps) => {
       // own RevealGroup handles its initial reveal.
       if (locationKey === displayKey) return;
 
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
       const swap = () => {
         setDisplayChildren(children);
         setDisplayKey(locationKey);
         getLenis()?.scrollTo(0, { immediate: true });
       };
-
-      if (reduce) {
-        swap();
-        return;
-      }
 
       const enter = contextSafe?.(() => {
         gsap.fromTo(

@@ -24,7 +24,6 @@ interface RevealGroupProps {
 /**
  * Container that fades-up its descendant `<Reveal>` (data-reveal) elements with
  * a stagger — the GSAP replacement for framer-motion's staggerContainer.
- * Honours prefers-reduced-motion via gsap.matchMedia().
  */
 export function RevealGroup({
   children,
@@ -41,25 +40,17 @@ export function RevealGroup({
       const items = scope.current?.querySelectorAll<HTMLElement>("[data-reveal]");
       if (!items || items.length === 0) return;
 
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(items, { opacity: 1, y: 0 });
-      });
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(items, {
-          opacity: 0,
-          y: 30,
-          duration: 0.6,
-          ease: "power3.out",
-          stagger,
-          delay: trigger === "mount" ? 0.1 : 0,
-          scrollTrigger:
-            trigger === "scroll"
-              ? { trigger: scope.current, start: "top 85%", once: true }
-              : undefined,
-        });
+      gsap.from(items, {
+        opacity: 0,
+        y: 30,
+        duration: 0.6,
+        ease: "power3.out",
+        stagger,
+        delay: trigger === "mount" ? 0.1 : 0,
+        scrollTrigger:
+          trigger === "scroll"
+            ? { trigger: scope.current, start: "top 85%", once: true }
+            : undefined,
       });
     },
     { scope }
